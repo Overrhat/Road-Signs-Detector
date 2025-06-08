@@ -320,6 +320,39 @@ def erosion(pixel_array, image_width, image_height, kernel_radius, num_of_iterat
 def computeConnectedComponentLabeling(binary_array, image_width, image_height):
     ccResult = createInitializedGreyscalePixelArray(image_width, image_height)
     component_labels = []
+    ID = 1
+
+    for y in range(image_height):
+        for x in range(image_width):
+            if binary_array[y][x] != 0 and ccResult[y][x] == 0:
+                q = Queue()
+                ccResult[y][x] = ID
+                q.enqueue((x, y))
+                maxX = x
+                minX = x
+                maxY = y
+                minY = y
+                
+                while q.isEmpty() == False:
+                    centerX, centerY = q.dequeue()
+                    for dx, dy in ((1,0), (-1,0), (0,1), (0,-1)):
+                        nx, ny = centerX + dx, centerY + dy
+                        if 0 <= nx < image_width and 0 <= ny < image_height:
+                            if binary_array[ny][nx] != 0 and ccResult[ny][nx] == 0:
+                                q.enqueue((nx, ny))
+                                ccResult[ny][nx] = ID
+                                if nx > maxX:
+                                    maxX = nx
+                                if nx < minX:
+                                    minX = nx
+                                if ny > maxY:
+                                    maxY = ny
+                                if ny < minY:
+                                    minY = ny
+                            
+                component_labels.append([minX, minY, maxX, maxY])
+                ID += 1
+
     return ccResult, component_labels
 
 
@@ -327,10 +360,14 @@ def computeConnectedComponentLabeling(binary_array, image_width, image_height):
 def returnBBoxCoords(image, component_labels, image_width, image_height):
     if len(component_labels) <= 0:
         print("No region found!")
-        return None
+        return []
 
-    bounding_box_list = []
+    bounding_box_list = sorted(component_labels, key=rightMostBox, reverse=True)
     return bounding_box_list
+
+# Helper function for step7 that is key for sorting
+def rightMostBox(box):
+    return box[2]
 
 
 def displayGreyscaleImage(image):
@@ -344,7 +381,7 @@ def displayGreyscaleImage(image):
 # This is our code skeleton that performs the road sign detection.
 def main(input_path, output_path):
     # This is the default input image, you may want to test more images by add the image file name to the 'image_names' list.
-    image_names = ['sign_1']
+    image_names = ['sign_5']
 
     for image_name in image_names:
         input_filename = f'./Images/easy/{image_name}.png'
@@ -407,6 +444,23 @@ def main(input_path, output_path):
         ##################################################################
         
         px_array = px_array_r  # reassign this variable if want to display a colourful (RGB) image
+
+        fig, axs = pyplot.subplots(1, 1)
+        axs.imshow(px_array, aspect='equal')
+        # Loop through all bounding boxes
+        for bounding_box in bounding_box_list:
+            bbox_min_x = bounding_box[0]
+            bbox_min_y = bounding_box[1]
+            bbox_max_x = bounding_box[2]
+            bbox_max_y = bounding_box[3]
+            bbox_xy = (bbox_min_x, bbox_min_y)
+            bbox_width = bbox_max_x - bbox_min_x
+            bbox_height = bbox_max_y - bbox_min_y
+            rect = Rectangle(bbox_xy, bbox_width, bbox_height, linewidth=2, edgecolor='r', facecolor='none')
+            axs.add_patch(rect)
+
+        pyplot.axis('off')
+        pyplot.tight_layout()
         
         # draw the bounding boxs on the images
         if not TEST_MODE:
