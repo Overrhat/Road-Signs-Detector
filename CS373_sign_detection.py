@@ -241,12 +241,79 @@ def computeThresholdGE(pixel_array, threshold_value, image_width, image_height):
 
 # Step 5.1 - compute the dilation
 def dilation(pixel_array, image_width, image_height, kernel_radius, num_of_iterations=1):
-    return pixel_array
+    padding = createInitializedGreyscalePixelArray(image_width + (kernel_radius*2), image_height + (kernel_radius*2))
+    # Copy array
+    dilated_array = createInitializedGreyscalePixelArray(image_width, image_height)
+    for y1 in range(image_height):
+        for x1 in range(image_width):
+            dilated_array[y1][x1] = pixel_array[y1][x1]
+
+    # Repeating iterations by using i
+    for i in range(num_of_iterations):
+        # Making the zero padded array
+        for y2 in range(image_height + (kernel_radius*2)):
+            for x2 in range(image_width + (kernel_radius*2)):
+                if y2 < kernel_radius or x2 < kernel_radius or y2 > image_height + (kernel_radius*2) - 1 - kernel_radius or x2 > image_width + (kernel_radius*2) - 1 - kernel_radius:
+                    padding[y2][x2] = 0
+                    continue
+                padding[y2][x2] = dilated_array[y2 - kernel_radius][x2 - kernel_radius]
+
+        # Doing dilation
+        for y in range(image_height + (kernel_radius*2)):
+            for x in range(image_width + (kernel_radius*2)):
+                if y < kernel_radius or x < kernel_radius or y > image_height + (kernel_radius*2) - 1 - kernel_radius or x > image_width + (kernel_radius*2) - 1 - kernel_radius:
+                    continue
+                    
+                val = 0
+                for a in range(x-kernel_radius,x+kernel_radius+1):
+                    if val == 255:
+                        break
+                    for b in range(y-kernel_radius, y+kernel_radius+1):
+                        if padding[b][a] > 0 or val == 255:
+                            val = 255
+                            break
+                    
+                dilated_array[y-kernel_radius][x-kernel_radius] = val
+
+    return dilated_array
 
 
 # Step 5.2 - compute the erosion
 def erosion(pixel_array, image_width, image_height, kernel_radius, num_of_iterations=1):
-    return pixel_array
+    padding = createInitializedGreyscalePixelArray(image_width + (kernel_radius*2), image_height + (kernel_radius*2))
+    erosion_array = createInitializedGreyscalePixelArray(image_width, image_height)
+    for y1 in range(image_height):
+        for x1 in range(image_width):
+            erosion_array[y1][x1] = pixel_array[y1][x1]
+
+    # Repeating iterations by using i
+    for i in range(num_of_iterations):
+        # Making the zero padded array
+        for y2 in range(image_height + (kernel_radius*2)):
+            for x2 in range(image_width + (kernel_radius*2)):
+                if y2 < kernel_radius or x2 < kernel_radius or y2 > image_height + (kernel_radius*2) - 1 - kernel_radius or x2 > image_width + (kernel_radius*2) - 1 - kernel_radius:
+                    padding[y2][x2] = 0
+                    continue
+                padding[y2][x2] = erosion_array[y2 - kernel_radius][x2 - kernel_radius]
+
+        # Doing erosion
+        for y in range(image_height + (kernel_radius*2)):
+            for x in range(image_width + (kernel_radius*2)):
+                if y < kernel_radius or x < kernel_radius or y > image_height + (kernel_radius*2) - 1 - kernel_radius or x > image_width + (kernel_radius*2) - 1 - kernel_radius:
+                    continue
+                    
+                val = 255
+                for a in range(x-kernel_radius,x+kernel_radius+1):
+                    if val == 0:
+                        break
+                    for b in range(y-kernel_radius, y+kernel_radius+1):
+                        if padding[b][a] == 0 or val == 0:
+                            val = 0
+                            break
+                    
+                erosion_array[y-kernel_radius][x-kernel_radius] = val
+
+    return erosion_array
 
 
 # Step 6 - compute connected component labelling
