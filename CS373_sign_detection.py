@@ -82,12 +82,56 @@ def createInitializedGreyscalePixelArray(image_width, image_height, initValue=0)
 
 # Step 1.1
 def computeRGBToGreyscale(pixel_array_r, pixel_array_g, pixel_array_b, image_width, image_height):
-    greyscale_pixel_array = None
+    greyscale_pixel_array = createInitializedGreyscalePixelArray(image_width, image_height, initValue=0)
+    for y in range(image_height):
+        for x in range(image_width):
+            greyscale_pixel_array[y][x] = round(0.3 * pixel_array_r[y][x] + 0.6 * pixel_array_g[y][x] + 0.1 * pixel_array_b[y][x])
+
     return greyscale_pixel_array
 
 # Step 1.2
 def scaleTo0And255And5_95Percentile(pixel_array, image_width, image_height):
-    return pixel_array
+    scaled_pixel_array = createInitializedGreyscalePixelArray(image_width, image_height, initValue=0)
+    alpha = 0.05 * image_width * image_height
+    beta = 0.95 * image_width * image_height
+
+    counts = [0] * 256
+
+    for y in range(image_height):
+        for x in range(image_width):
+            counts[pixel_array[y][x]] += 1
+
+    cum_counts = [0] * 256
+    cum_counts[0] = counts[0]
+    for i in range(1,256):
+        cum_counts[i] = cum_counts[i-1] + counts[i]
+
+    qa = 0
+    for a in range(256):
+        if cum_counts[a] > alpha:
+            qa = a
+            break
+
+    qb = 0
+    for b in range(255, -1, -1):
+        if cum_counts[b] < beta:
+            qb = b
+            break
+
+    # Edgecase detection
+    if qa == qb:
+        return scaled_pixel_array
+
+    for y1 in range(image_height):
+        for x1 in range(image_width):
+            pixel = (255 / (qb - qa)) * (pixel_array[y1][x1] - qa)
+            if pixel < 0:
+                pixel = 0
+            elif pixel > 255:
+                pixel = 255
+            scaled_pixel_array[y1][x1] = pixel
+        
+    return scaled_pixel_array
 
 
 # Step 2 - compute the vertical and horizontal sobel filter
