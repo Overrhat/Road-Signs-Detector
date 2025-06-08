@@ -136,14 +136,66 @@ def scaleTo0And255And5_95Percentile(pixel_array, image_width, image_height):
 
 # Step 2 - compute the vertical and horizontal sobel filter
 def computeVerticalEdgesSobelAbsolute(pixel_array, image_width, image_height):
-    return pixel_array
+    vert_edge_array = createInitializedGreyscalePixelArray(image_width, image_height)
+    
+    for j in range(image_height):
+        for i in range(image_width):
+            if i == 0 or j == 0 or i == image_width - 1 or j == image_height - 1:
+                vert_edge_array[j][i] = pixel_array[j][i]
+                continue
+            
+            sub = 0.0
+            sub = sub - pixel_array[j - 1][i - 1]
+            sub = sub - 2.0 * pixel_array[j][i - 1]
+            sub = sub - pixel_array[j + 1][i - 1]
+            sub = sub + pixel_array[j - 1][i + 1]
+            sub = sub + 2.0 * pixel_array[j][i + 1]
+            sub = sub + pixel_array[j + 1][i + 1]
+            
+            sub = sub / 8.0
+            if sub < 0:
+                vert_edge_array[j][i] = -1.0 * sub
+            else:
+                vert_edge_array[j][i] = sub 
+            
+    return vert_edge_array
 
 def computeHorizontalEdgesSobelAbsolute(pixel_array, image_width, image_height):
-    return pixel_array
+    hori_edge_array = createInitializedGreyscalePixelArray(image_width, image_height)
+    
+    for j in range(image_height):
+        for i in range(image_width):
+            if i == 0 or j == 0 or i == image_width - 1 or j == image_height - 1:
+                hori_edge_array[j][i] = pixel_array[j][i]
+                continue
+            
+            sub = 0.0
+            sub = sub - pixel_array[j + 1][i - 1]
+            sub = sub - 2.0 * pixel_array[j + 1][i]
+            sub = sub - pixel_array[j + 1][i + 1]
+            sub = sub + pixel_array[j - 1][i - 1]
+            sub = sub + 2.0 * pixel_array[j - 1][i]
+            sub = sub + pixel_array[j - 1][i + 1]
+            
+            sub = sub / 8.0
+            if sub < 0:
+                hori_edge_array[j][i] = -1.0 * sub
+            else:
+                hori_edge_array[j][i] = sub 
+            
+    return hori_edge_array
 
 def computeEdgesSobelAbsolute(pixel_array_x, pixel_array_y, image_width, image_height):
-    pixel_array = None
-    return pixel_array
+    edge_array = createInitializedGreyscalePixelArray(image_width, image_height, 0.0)
+    for j in range(image_height):
+        for i in range(image_width):
+            if i == 0 or j == 0 or i == image_width - 1 or j == image_height - 1:
+                continue
+
+            gm = pixel_array_x[j][i] + pixel_array_y[j][i]
+            edge_array[j][i] = gm
+
+    return edge_array
 
 
 # Step 3- compute StandardDeviationImage7x7
