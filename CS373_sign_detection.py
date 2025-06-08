@@ -136,12 +136,11 @@ def scaleTo0And255And5_95Percentile(pixel_array, image_width, image_height):
 
 # Step 2 - compute the vertical and horizontal sobel filter
 def computeVerticalEdgesSobelAbsolute(pixel_array, image_width, image_height):
-    vert_edge_array = createInitializedGreyscalePixelArray(image_width, image_height)
+    vert_edge_array = createInitializedGreyscalePixelArray(image_width, image_height, 0.0)
     
     for j in range(image_height):
         for i in range(image_width):
             if i == 0 or j == 0 or i == image_width - 1 or j == image_height - 1:
-                vert_edge_array[j][i] = pixel_array[j][i]
                 continue
             
             sub = 0.0
@@ -161,12 +160,11 @@ def computeVerticalEdgesSobelAbsolute(pixel_array, image_width, image_height):
     return vert_edge_array
 
 def computeHorizontalEdgesSobelAbsolute(pixel_array, image_width, image_height):
-    hori_edge_array = createInitializedGreyscalePixelArray(image_width, image_height)
+    hori_edge_array = createInitializedGreyscalePixelArray(image_width, image_height, 0.0)
     
     for j in range(image_height):
         for i in range(image_width):
             if i == 0 or j == 0 or i == image_width - 1 or j == image_height - 1:
-                hori_edge_array[j][i] = pixel_array[j][i]
                 continue
             
             sub = 0.0
@@ -200,12 +198,45 @@ def computeEdgesSobelAbsolute(pixel_array_x, pixel_array_y, image_width, image_h
 
 # Step 3- compute StandardDeviationImage7x7
 def computeStandardDeviationImage7x7(pixel_array, image_width, image_height):
-    return pixel_array
+    std_array = createInitializedGreyscalePixelArray(image_width, image_height, 0.0)
+    
+    for j in range(image_height):
+        for i in range(image_width):
+            if i < 3 or j < 3 or i > image_width - 4 or j > image_height - 4:
+                continue
+            
+            mean_val = 0.0
+            for x in range(i-3, i+4):
+                for y in range(j-3,j+4):
+                    mean_val = mean_val + pixel_array[y][x]
+                    
+            mean_val = mean_val / 49.0
+            
+            std = 0.0
+            for a in range(i-3, i+4):
+                for b in range(j-3,j+4):
+                    std = std + (pixel_array[b][a] - mean_val) * (pixel_array[b][a] - mean_val)
+            
+            std = std / 49.0
+            std = math.sqrt(std)
+            
+            std_array[j][i] = std
+            
+    return std_array
 
 
 # Step 4 - compute the threshold values
 def computeThresholdGE(pixel_array, threshold_value, image_width, image_height):
-    return pixel_array
+    threshold_array = createInitializedGreyscalePixelArray(image_width, image_height, 0)
+
+    for y in range(image_height):
+        for x in range(image_width):
+            if pixel_array[y][x] < threshold_value:
+                continue
+            else:
+                threshold_array[y][x] = 255
+
+    return threshold_array
 
 
 # Step 5.1 - compute the dilation
