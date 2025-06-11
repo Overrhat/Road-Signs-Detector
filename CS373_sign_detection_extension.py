@@ -400,6 +400,12 @@ def signIndentifierText(box):
 
     return text
 
+def displayGreyscaleImage(image):
+    fig, axs = pyplot.subplots(1, 1)
+    axs.imshow(image, cmap='gray')
+    pyplot.axis('off')
+    pyplot.tight_layout()
+    pyplot.show()
 
 # This is our code skeleton that performs the road sign detection.
 def main(input_path, output_path):
@@ -477,6 +483,10 @@ def main(input_path, output_path):
         print("Sign {} message:".format(boxNum))
         print(signIndentifierText(box))
         boxNum += 1
+
+    # Output the total number of signs detected
+    print("")
+    print("The total number of ({}) sign(s) was/were detected:".format(boxNum-1))
 
     # Displaying and saving for testing 
     fig, axs = pyplot.subplots(1, 1)
